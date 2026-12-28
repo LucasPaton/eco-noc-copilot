@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      llm:
+        description: "Rodar a avaliação também com LLM real (usa os segredos ECO_LLM_*)"
+        type: boolean
+        default: false
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+      - name: Avaliação (modo demonstração)
+        run: python evals/rodar.py >> "$GITHUB_STEP_SUMMARY"
+      - name: API sobe e responde
+        run: |
+          uvicorn eco.app:app --port 8000 &
+          sleep 3
+          curl -fsS localhost:8000/health
+          curl -fsS -X POST localhost:8000/chat -H 'Content-Type: application/json' \
+            -d '{"mensagens":[{"role":"user","content":"o que está acontecendo?"}]}' | grep -q INC-sw-norte-01
+
+  avaliacao-llm:
+    if: github.event_name == 'workflow_dispatch' && inputs.llm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Avaliação com LLM real
+        env:
+          ECO_LLM_MODEL: ${{ vars.ECO_LLM_MODEL }}
+          ECO_LLM_BASE_URL: ${{ vars.ECO_LLM_BASE_URL }}
+          ECO_LLM_API_KEY: ${{ secrets.ECO_LLM_API_KEY }}
+        run: python evals/rodar.py >> "$GITHUB_STEP_SUMMARY"
