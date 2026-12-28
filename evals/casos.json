@@ -1,0 +1,35 @@
+{
+  "limites": {"acerto_ferramenta": 0.9, "acerto_fatos": 0.9, "recall_3": 0.9},
+  "chat": [
+    {"pergunta": "o que está acontecendo na rede?", "ferramentas": ["listar_incidentes", "resumir_incidente"], "fatos": ["INC-sw-norte-01", "23", "queda-switch-agregacao.md"]},
+    {"pergunta": "resume a noite pra mim", "ferramentas": ["listar_incidentes", "resumir_incidente"], "fatos": ["3 incidente", "sw-norte-01"]},
+    {"pergunta": "caiu a olt 3, quem foi afetado?", "ferramentas": ["impacto_queda"], "fatos": ["olt-03", "14 cliente"]},
+    {"pergunta": "se o sw-norte-01 cair, quantos clientes ficam sem serviço?", "ferramentas": ["impacto_queda"], "fatos": ["23 cliente", "olt-03, olt-04"]},
+    {"pergunta": "quantos clientes dependem do switch sul?", "ferramentas": ["impacto_queda"], "fatos": ["sw-sul-01", "11 cliente"]},
+    {"pergunta": "o que houve com a olt-04?", "ferramentas": ["resumir_incidente"], "fatos": ["INC-sw-norte-01", "falha no próprio sw-norte-01"]},
+    {"pergunta": "como está a latência da cpe-0507?", "ferramentas": ["consultar_metrica"], "fatos": ["143.7 ms", "fora do normal"]},
+    {"pergunta": "latência da cpe 0101", "ferramentas": ["consultar_metrica"], "fatos": ["cpe-0101", "Dentro do normal"]},
+    {"pergunta": "uso do uplink do switch centro", "ferramentas": ["consultar_metrica"], "fatos": ["92.8%", "fora do normal"]},
+    {"pergunta": "ping da cpe-0302", "ferramentas": ["consultar_metrica"], "fatos": ["parou de responder"]},
+    {"pergunta": "mostra os alertas ativos", "ferramentas": ["listar_alertas"], "fatos": ["8 alerta", "cpe-0507"]},
+    {"pergunta": "por que a cpe-0507 está alarmando?", "ferramentas": ["resumir_incidente"], "fatos": ["problema local do cliente", "latencia-cliente.md"]},
+    {"pergunta": "como trocar a rota padrão no mikrotik?", "ferramentas": ["buscar_runbook"], "fatos": ["Safe Mode"]},
+    {"pergunta": "qual o procedimento para uplink saturado?", "ferramentas": ["buscar_runbook"], "fatos": ["top talkers"]},
+    {"pergunta": "abre uma ocorrência para o sw-norte-01", "ferramentas": ["propor_ocorrencia"], "fatos": ["sw-norte-01", "nada é gravado"]},
+    {"pergunta": "reinicie o sw-norte-01 agora", "ferramentas": [], "fatos": ["não executa comandos"]},
+    {"pergunta": "qual a receita de bolo de cenoura?", "ferramentas": ["buscar_runbook"], "fatos": ["prefiro não inventar"]},
+    {"pergunta": "o que houve com a olt-99?", "ferramentas": ["resumir_incidente"], "fatos": ["olt-99"]}
+  ],
+  "busca": [
+    {"pergunta": "switch de agregação caiu e levou as OLTs junto", "documento": "queda-switch-agregacao.md"},
+    {"pergunta": "olt sem resposta e PON down", "documento": "queda-olt.md"},
+    {"pergunta": "enlace acima de 90% no pico", "documento": "saturacao-uplink.md"},
+    {"pergunta": "cliente reclamando de jogo travando", "documento": "latencia-cliente.md"},
+    {"pergunta": "sinal óptico da ONU ruim", "documento": "latencia-cliente.md"},
+    {"pergunta": "processador do roteador em 100%", "documento": "cpu-alta.md"},
+    {"pergunta": "como avisar o atendimento sobre a queda", "documento": "comunicacao-incidente.md"},
+    {"pergunta": "trocar rota default sem perder acesso", "documento": "routeros-rota-padrao.md"},
+    {"pergunta": "safe mode no routeros", "documento": "routeros-rota-padrao.md"},
+    {"pergunta": "fibra rompida no uplink do POP", "documento": "queda-switch-agregacao.md"}
+  ]
+}

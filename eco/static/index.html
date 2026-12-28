@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eco · copiloto do NOC</title>
+<style>
+  :root { --fundo:#0C0A1D; --painel:#15122B; --borda:#2A2550; --texto:#ECE9FF; --suave:#A39FC6; --eco:#2DD4BF; --alerta:#F59E0B; --grave:#F43F5E; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; background:var(--fundo); color:var(--texto); }
+  header { display:flex; align-items:baseline; gap:12px; padding:16px 24px; border-bottom:1px solid var(--borda); }
+  header h1 { margin:0; font-size:20px; } header span { color:var(--suave); font-size:14px; }
+  main { display:grid; grid-template-columns:minmax(300px, 420px) 1fr; gap:16px; padding:16px 24px; height:calc(100vh - 62px); }
+  section { background:var(--painel); border:1px solid var(--borda); border-radius:12px; padding:16px; overflow:auto; }
+  h2 { margin:0 0 12px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--suave); }
+  .inc { border-left:3px solid var(--alerta); padding:8px 12px; margin-bottom:12px; background:#1B1736; border-radius:6px; cursor:pointer; }
+  .inc.desastre, .inc.alta { border-color:var(--grave); } .inc.atencao { border-color:var(--eco); }
+  .inc b { display:block; } .inc small { color:var(--suave); }
+  #chat { display:flex; flex-direction:column; }
+  #msgs { flex:1; overflow:auto; }
+  .msg { margin:0 0 12px; padding:10px 14px; border-radius:10px; max-width:80ch; white-space:pre-wrap; }
+  .user { background:#26214A; margin-left:auto; } .eco { background:#101E25; border:1px solid #1F3B40; }
+  .fontes { font-size:12px; color:var(--suave); margin-top:6px; }
+  form { display:flex; gap:8px; margin-top:12px; }
+  input { flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--borda); background:#0F0D22; color:var(--texto); font:inherit; }
+  button { padding:10px 16px; border:0; border-radius:8px; background:var(--eco); color:#062420; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .sugestoes button { background:transparent; color:var(--eco); border:1px solid #1F3B40; font-weight:400; margin:0 6px 6px 0; padding:4px 10px; }
+  @media (max-width: 800px) { main { grid-template-columns:1fr; height:auto; } }
+</style>
+</head>
+<body>
+<header><h1>🦇 Eco</h1><span>o morcego do turno da noite · copiloto do NOC (dados fictícios)</span></header>
+<main>
+  <section aria-labelledby="t-inc"><h2 id="t-inc">Incidentes ativos</h2><div id="incidentes">Carregando…</div></section>
+  <section id="chat" aria-labelledby="t-chat">
+    <h2 id="t-chat">Conversa</h2>
+    <div class="sugestoes" id="sugestoes"></div>
+    <div id="msgs" aria-live="polite"></div>
+    <form id="form"><input id="pergunta" autocomplete="off" placeholder="Pergunte ao Eco…" aria-label="Pergunta"><button>Enviar</button></form>
+  </section>
+</main>
+<script>
+const historico = [];
+const $ = (id) => document.getElementById(id);
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+
+function adicionar(classe, html) {
+  const div = document.createElement("div");
+  div.className = `msg ${classe}`;
+  div.innerHTML = html;
+  $("msgs").append(div);
+  div.scrollIntoView({ block: "end" });
+  return div;
+}
+
+async function perguntar(texto) {
+  historico.push({ role: "user", content: texto });
+  adicionar("user", esc(texto));
+  const botao = $("form").querySelector("button");
+  botao.disabled = true;
+  try {
+    const r = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagens: historico }) });
+    const d = await r.json();
+    historico.push({ role: "assistant", content: d.resposta });
+    const fontes = d.ferramentas.map((f) => esc(`${f.ferramenta} → ${f.erro || f.fonte}`)).join("<br>");
+    const div = adicionar("eco", md(d.resposta) + `<div class="fontes">${esc(d.provedor)}${d.aviso ? " · " + esc(d.aviso) : ""}<br>${fontes}</div>`);
+    if (d.proposta) {
+      const b = document.createElement("button");
+      b.textContent = "Confirmar ocorrência";
+      b.onclick = async () => {
+        const res = await fetch("/ocorrencias", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d.proposta) });
+        b.replaceWith(res.ok ? `Ocorrência #${(await res.json()).id} registrada.` : "Não foi possível registrar.");
+      };
+      div.append(b);
+    }
+  } catch (e) {
+    adicionar("eco", "Perdi o sinal da API. Ela está rodando?");
+  } finally {
+    botao.disabled = false;
+  }
+}
+
+async function carregarIncidentes() {
+  const lista = await (await fetch("/incidentes")).json();
+  $("incidentes").innerHTML = lista.length ? "" : "Rede quieta: nenhum alerta ativo.";
+  for (const i of lista) {
+    const div = document.createElement("div");
+    div.className = `inc ${i.severidade}`;
+    div.innerHTML = `<b>${esc(i.id)}</b><small>${esc(i.severidade)} · desde ${esc(i.inicio.slice(11))} · ${i.alertas} alerta(s) · ${i.clientes_afetados} cliente(s)</small><p>${esc(i.causa_provavel)}</p>`;
+    div.onclick = () => perguntar(`resuma o incidente ${i.id}`);
+    $("incidentes").append(div);
+  }
+}
+
+for (const s of ["O que está acontecendo?", "Caiu a olt 3, quem foi afetado?", "Como está a latência da cpe-0507?", "Como trocar a rota padrão no MikroTik?", "Abre uma ocorrência para o sw-norte-01"]) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = s;
+  b.onclick = () => perguntar(s);
+  $("sugestoes").append(b);
+}
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  const t = $("pergunta").value.trim();
+  if (t) { $("pergunta").value = ""; perguntar(t); }
+};
+carregarIncidentes();
+adicionar("eco", "Oi, eu sou o Eco. Fico ouvindo a rede de noite. Pergunte o que está acontecendo ou clique num incidente.");
+</script>
+</body>
+</html>
