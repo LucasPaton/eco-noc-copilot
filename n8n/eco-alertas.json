@@ -1,0 +1,58 @@
+{
+  "name": "Eco: alerta do monitoramento vira resumo de incidente",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "eco-alerta", "responseMode": "responseNode", "options": {}},
+      "name": "Alerta do Zabbix",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.ECO_URL || 'http://localhost:8000') + '/alertas' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ hostname: $json.body.hostname, severidade: $json.body.severidade, tipo: $json.body.tipo, mensagem: $json.body.mensagem }) }}",
+        "options": {}
+      },
+      "name": "Perguntar ao Eco",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "texto",
+              "name": "texto",
+              "type": "string",
+              "value": "={{ '🦇 ' + $json.id + ' (' + $json.severidade + ')\\n' + $json.causa_provavel + '\\nClientes: ' + $json.clientes_afetados + '\\nPróximo passo: ' + ($json.proximos_passos[0] || 'ver runbook') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Montar aviso do plantão",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {"respondWith": "json", "responseBody": "={{ $json }}", "options": {}},
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [720, 0]
+    }
+  ],
+  "connections": {
+    "Alerta do Zabbix": {"main": [[{"node": "Perguntar ao Eco", "type": "main", "index": 0}]]},
+    "Perguntar ao Eco": {"main": [[{"node": "Montar aviso do plantão", "type": "main", "index": 0}]]},
+    "Montar aviso do plantão": {"main": [[{"node": "Responder", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}
