@@ -1,0 +1,23 @@
+[project]
+name = "eco-noc-copilot"
+version = "0.1.0"
+description = "Eco, o morcego do turno da noite: copiloto de IA para NOC"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.110", "uvicorn>=0.29"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.5"]
+
+[tool.setuptools]
+packages = ["eco"]
+
+[tool.ruff]
+line-length = 130
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # o formatador cuida do tamanho das linhas
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
