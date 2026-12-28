@@ -1,6 +1,6 @@
-# Escopo do NOC Copilot
+# Escopo do NOC Copilot (Eco)
 
-Documento de escopo do MVP. Status: **em construção**, nada aqui está implementado ainda. A ordem de execução está em [roadmap.md](roadmap.md).
+Documento de escopo escrito antes da implementação. O projeto ganhou nome e persona (**Eco**) e a primeira versão saiu mais enxuta que este plano: SQLite com FTS5 no lugar de PostgreSQL com pgvector, e uma página única no lugar do front em Next.js, para rodar sem Docker. O que existe de fato está no [README](../README.md); o restante continua valendo como direção.
 
 ## 1. Problema
 

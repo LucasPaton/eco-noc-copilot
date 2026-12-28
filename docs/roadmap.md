@@ -1,5 +1,7 @@
 # Roadmap
 
+> **Situação (dez/2026):** a versão 0.1 do Eco entregou o núcleo das fases 1, 3 e 5 (ferramentas, agente com modo demonstração, avaliação no CI) sobre SQLite, sem Docker. Ficaram para depois: PostgreSQL + pgvector, streaming e o front em Next.js com mapa da topologia.
+
 Cada fase é uma milestone no GitHub e termina com algo que dá para mostrar. O detalhe de cada entrega está nas issues da milestone; o porquê está em [escopo.md](escopo.md).
 
 ```mermaid
