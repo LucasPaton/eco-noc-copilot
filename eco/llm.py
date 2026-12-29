@@ -174,7 +174,9 @@ class ProvedorCompativel:
         self.nome = f"llm:{modelo}"
 
     def responder(self, mensagens: list[dict], ferramentas: list[dict]) -> dict:
-        corpo = {"model": self.modelo, "messages": mensagens, "tools": ferramentas, "temperature": 0, "max_tokens": 600}
+        corpo = {"model": self.modelo, "messages": mensagens, "tools": ferramentas, "temperature": 0, "max_tokens": 1000}
+        if "gpt-oss" in self.modelo:  # modelo que raciocina antes: raciocínio curto para caber no limite
+            corpo["reasoning_effort"] = "low"
         # O Groq (via Cloudflare) recusa o User-Agent padrão do urllib com o erro 1010.
         cabecalhos = {"Content-Type": "application/json", "User-Agent": "eco-noc-copilot/1.0"}
         if self.chave:
