@@ -2,11 +2,13 @@
 pedidas, devolve os resultados e repete até a resposta final ou o limite de passos."""
 
 import json
+import logging
 
 from eco.ferramentas import CATALOGO, executar
 from eco.llm import ErroLLM, ProvedorDemo, escolher_provedor
 
 MAX_PASSOS = 6
+log = logging.getLogger("uvicorn.error")
 
 SISTEMA = """Você é o Eco, o morcego do turno da noite: copiloto de um NOC de provedor de internet.
 Responda em português do Brasil, curto e direto, como um colega de plantão experiente.
@@ -28,6 +30,7 @@ def conversar(conn, historico: list[dict], provedor=None) -> dict:
         saida = _rodar(conn, historico, provedor)
     except ErroLLM as e:
         # Plano B: se o LLM falhar (rede, chave, cota), o modo demonstração responde.
+        log.warning("LLM falhou, usando modo demonstração: %s", e)
         aviso = f"LLM indisponível ({e.__class__.__name__}); respondi no modo demonstração."
         provedor = ProvedorDemo()
         saida = _rodar(conn, historico, provedor)

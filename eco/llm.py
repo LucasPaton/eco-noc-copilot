@@ -175,7 +175,8 @@ class ProvedorCompativel:
 
     def responder(self, mensagens: list[dict], ferramentas: list[dict]) -> dict:
         corpo = {"model": self.modelo, "messages": mensagens, "tools": ferramentas, "temperature": 0, "max_tokens": 600}
-        cabecalhos = {"Content-Type": "application/json"}
+        # O Groq (via Cloudflare) recusa o User-Agent padrão do urllib com o erro 1010.
+        cabecalhos = {"Content-Type": "application/json", "User-Agent": "eco-noc-copilot/1.0"}
         if self.chave:
             cabecalhos["Authorization"] = f"Bearer {self.chave}"
         req = urllib.request.Request(f"{self.base_url}/chat/completions", json.dumps(corpo).encode(), cabecalhos)
