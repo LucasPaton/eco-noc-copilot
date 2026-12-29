@@ -1,0 +1,16 @@
+# Demonstração pública no Render (plano grátis). Em Render: New → Blueprint → este repositório.
+services:
+  - type: web
+    name: eco-noc-copilot
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ECO_LLM_MODEL
+        value: llama-3.3-70b-versatile
+      - key: ECO_LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: ECO_LLM_API_KEY
+        sync: false # a chave do Groq é colada só no painel do Render, nunca no repositório
+      - key: ECO_COTA_DIARIA
+        value: "200" # perguntas por dia que a demo pode gastar; 5% por visitante, teto de 80%

@@ -36,6 +36,28 @@ de ambiente, o mesmo agente passa a usar um LLM de verdade (OpenAI, Groq, OpenRo
 - **Não age sozinho.** Não executa comandos em equipamentos; abrir ocorrência é só uma proposta até o operador confirmar.
 - **Recebe alertas por webhook** (`POST /alertas`), pronto para Zabbix ou n8n.
 
+## Demonstração pública
+
+O Eco roda no **plano grátis do Render** ([`render.yaml`](render.yaml) + [`Dockerfile`](Dockerfile)): em Render,
+**New → Blueprint** e escolher este repositório. A única coisa colada à mão é a chave do LLM (`ECO_LLM_API_KEY`),
+no painel do Render, nunca no código.
+
+> O serviço grátis dorme depois de 15 min sem visitas: **a primeira abertura pode levar cerca de 1 minuto.** Aguarde,
+> o morcego está acordando.
+
+Para a cota grátis do LLM não acabar, a demonstração tem limites (em [`eco/limite.py`](eco/limite.py)):
+
+| Limite | Padrão | Variável |
+|---|---|---|
+| Perguntas por dia que a demo pode gastar | 200 | `ECO_COTA_DIARIA` |
+| Fatia por visitante (por IP, por dia) | 5% da cota | `ECO_LIMITE_SESSAO_PCT` |
+| Teto do projeto por dia | 80% da cota | `ECO_TETO_DIARIO_PCT` |
+| Tamanho da pergunta / da resposta | 500 caracteres / 600 tokens | fixos |
+
+Passou do limite, o Eco avisa (com o morcego dormindo) e continua respondendo no modo demonstração, que não gasta nada.
+
+**Custo:** US$ 0. Render free, Groq no plano gratuito e, sem chave, o modo demonstração.
+
 ## Como rodar
 
 Precisa só de Python 3.11 ou mais novo. Não precisa de Docker nem de chave de API.
