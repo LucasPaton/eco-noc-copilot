@@ -52,7 +52,7 @@ Para a cota grátis do LLM não acabar, a demonstração tem limites (em [`eco/l
 | Perguntas por dia que a demo pode gastar | 200 | `ECO_COTA_DIARIA` |
 | Fatia por visitante (por IP, por dia) | 5% da cota | `ECO_LIMITE_SESSAO_PCT` |
 | Teto do projeto por dia | 80% da cota | `ECO_TETO_DIARIO_PCT` |
-| Tamanho da pergunta / da resposta | 500 caracteres / 600 tokens | fixos |
+| Tamanho da pergunta / da resposta | 500 caracteres / 1000 tokens | fixos |
 
 Passou do limite, o Eco avisa (com o morcego dormindo) e continua respondendo no modo demonstração, que não gasta nada.
 

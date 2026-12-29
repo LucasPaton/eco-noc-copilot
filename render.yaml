@@ -7,7 +7,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: ECO_LLM_MODEL
-        value: llama-3.3-70b-versatile
+        value: openai/gpt-oss-120b
       - key: ECO_LLM_BASE_URL
         value: https://api.groq.com/openai/v1
       - key: ECO_LLM_API_KEY
