@@ -174,7 +174,7 @@ class ProvedorCompativel:
         self.nome = f"llm:{modelo}"
 
     def responder(self, mensagens: list[dict], ferramentas: list[dict]) -> dict:
-        corpo = {"model": self.modelo, "messages": mensagens, "tools": ferramentas, "temperature": 0}
+        corpo = {"model": self.modelo, "messages": mensagens, "tools": ferramentas, "temperature": 0, "max_tokens": 600}
         cabecalhos = {"Content-Type": "application/json"}
         if self.chave:
             cabecalhos["Authorization"] = f"Bearer {self.chave}"

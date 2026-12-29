@@ -3,16 +3,20 @@
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from eco import ferramentas
 from eco.agente import conversar
 from eco.dados import conectar
+from eco.limite import do_ambiente
+from eco.llm import ProvedorDemo, escolher_provedor
 
 app = FastAPI(title="Eco · copiloto do NOC", version="0.1.0")
 conn = conectar()  # ponytail: uma conexão SQLite para o processo; pool se virar multiusuário
+limite = do_ambiente()
+MAX_PERGUNTA = 500  # demo pública: perguntas curtas
 
 
 class Mensagem(BaseModel):
@@ -69,11 +73,22 @@ def receber_alerta(alerta: Alerta):
     return _ou_404(ferramentas.receber_alerta, alerta.hostname, alerta.severidade, alerta.tipo, alerta.mensagem)
 
 
+def _visitante(request: Request) -> str:
+    # Atrás do proxy do Hugging Face o IP real vem no X-Forwarded-For.
+    encaminhado = request.headers.get("x-forwarded-for", "")
+    return encaminhado.split(",")[0].strip() or (request.client.host if request.client else "?")
+
+
 @app.post("/chat")
-def chat(corpo: Chat):
+def chat(corpo: Chat, request: Request):
     if corpo.mensagens[-1].role != "user":
         raise HTTPException(422, "A última mensagem precisa ser do operador.")
-    return conversar(conn, [m.model_dump() for m in corpo.mensagens])
+    if len(corpo.mensagens[-1].content) > MAX_PERGUNTA:
+        raise HTTPException(422, f"Pergunta longa demais para a demonstração (máximo {MAX_PERGUNTA} caracteres).")
+    provedor, estourou = escolher_provedor(), None
+    if provedor.nome != "demo" and (estourou := limite.registrar(_visitante(request))):
+        provedor = ProvedorDemo()  # passou do limite: segue no modo demonstração, sem gastar a cota
+    return conversar(conn, [m.model_dump() for m in corpo.mensagens], provedor) | {"limite": estourou}
 
 
 @app.post("/ocorrencias", status_code=201)
