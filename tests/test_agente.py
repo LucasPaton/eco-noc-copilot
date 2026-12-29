@@ -82,3 +82,22 @@ def test_plano_b_quando_llm_falha(conn):
     r = perguntar(conn, "o que está acontecendo?", Fora())
     assert r["provedor"] == "demo" and "modo demonstração" in r["aviso"]
     assert "INC-sw-norte-01" in r["resposta"]
+
+
+def test_chamada_ao_llm_manda_user_agent_proprio(monkeypatch):
+    # O Groq recusa o User-Agent padrão do urllib (erro 1010 do Cloudflare).
+    import io
+    import json as _json
+
+    from eco import llm
+
+    pedidos = []
+
+    def falso_urlopen(req, timeout):
+        pedidos.append(req)
+        corpo = {"choices": [{"message": {"content": "ok"}}]}
+        return io.BytesIO(_json.dumps(corpo).encode())
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", falso_urlopen)
+    llm.ProvedorCompativel("m", "http://x/v1", "k").responder([], [])
+    assert pedidos[0].get_header("User-agent", "").startswith("eco-noc-copilot")
